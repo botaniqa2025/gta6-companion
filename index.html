@@ -274,6 +274,7 @@
     .map-links {
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .ext-map-btn {
@@ -285,6 +286,13 @@
       text-decoration: none;
       font-weight: 600;
       font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .ext-map-btn.active-pin {
+      background: var(--neon-pink);
+      border-color: var(--neon-pink);
+      color: #fff;
     }
 
     #leonidaMap {
@@ -470,9 +478,10 @@
   <!-- TAB 2: MAPPA INTERATTIVA -->
   <section id="tab-map" class="view-section">
     <div class="map-toolbar">
-      <span>📍 Tocca i segnalini per info</span>
+      <span id="mapStatusText">📍 Usa lo zoom o salva i tuoi segnalini</span>
       <div class="map-links">
-        <a class="ext-map-btn" href="https://www.gtabase.com/it/gta-6/mappa/" target="_blank" rel="noopener">GTABase Mappa ↗</a>
+        <button id="addPinBtn" class="ext-map-btn" onclick="toggleAddPinMode()">➕ Segna Punto</button>
+        <a class="ext-map-btn" href="https://www.gtabase.com/it/gta-6/mappa/" target="_blank" rel="noopener">GTABase Live ↗</a>
         <a class="ext-map-btn" href="https://mapgenie.io/grand-theft-auto-6/maps/leonida" target="_blank" rel="noopener">MapGenie ↗</a>
       </div>
     </div>
@@ -510,6 +519,7 @@
 
   <script>
     let mapInstance = null;
+    let addPinMode = false;
 
     function switchTab(tabName, btn) {
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -522,6 +532,21 @@
       }
     }
 
+    function toggleAddPinMode() {
+      addPinMode = !addPinMode;
+      const btn = document.getElementById('addPinBtn');
+      const status = document.getElementById('mapStatusText');
+      if (addPinMode) {
+        btn.classList.add('active-pin');
+        btn.textContent = '❌ Annulla';
+        status.textContent = '👆 Tocca un punto sulla mappa per salvarlo';
+      } else {
+        btn.classList.remove('active-pin');
+        btn.textContent = '➕ Segna Punto';
+        status.textContent = '📍 Usa lo zoom o salva i tuoi segnalini';
+      }
+    }
+
     function initMap() {
       if (mapInstance) {
         setTimeout(() => mapInstance.invalidateSize(), 150);
@@ -530,43 +555,66 @@
 
       mapInstance = L.map('leonidaMap', {
         crs: L.CRS.Simple,
-        minZoom: -1,
+        minZoom: -2,
         maxZoom: 3
       });
 
       const bounds = [[0, 0], [1000, 1000]];
-      const svgMap = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-          <rect width="1000" height="1000" fill="#08182b"/>
-          <path d="M320,80 L640,90 L690,260 L740,480 L710,720 L620,850 L540,930 L470,910 L430,830 L360,720 L280,550 L250,350 L280,180 Z" fill="#182b3a" stroke="#00f0ff" stroke-width="3"/>
-          <path d="M470,910 Q420,950 350,960 Q290,965 260,940" fill="none" stroke="#ff4da6" stroke-width="5" stroke-dasharray="8,6"/>
-          <text x="480" y="160" fill="#3a5a78" font-size="22" font-family="sans-serif" font-weight="bold">MOUNT KALAGA</text>
-          <text x="310" y="340" fill="#3a5a78" font-size="22" font-family="sans-serif" font-weight="bold">PORT GELLHORN</text>
-          <text x="460" y="480" fill="#3a5a78" font-size="22" font-family="sans-serif" font-weight="bold">AMBROSIA</text>
-          <text x="400" y="680" fill="#3a5a78" font-size="22" font-family="sans-serif" font-weight="bold">GRASSRIVERS</text>
-          <text x="580" y="750" fill="#ff4da6" font-size="26" font-family="sans-serif" font-weight="bold">VICE CITY</text>
-          <text x="240" y="925" fill="#00f0ff" font-size="20" font-family="sans-serif" font-weight="bold">LEONIDA KEYS / KEY LENTO</text>
-        </svg>
-      `;
-      const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMap);
-      L.imageOverlay(svgUrl, bounds).addTo(mapInstance);
-      mapInstance.fitBounds(bounds);
 
-      const locations = [
-        { coords: [730, 620], title: "✈️ Vice City International Airport (VCI)", desc: "Sud-Ovest di Vice City. Aerei di linea, jet privati ed elicotteri parcheggiati negli hangar." },
-        { coords: [320, 340], title: "✈️ Port Gellhorn Airfield", desc: "Pista regionale a nord-ovest, ottima per rubare aerei leggeri ed elicotteri senza troppe stelle." },
-        { coords: [935, 310], title: "✈️ Key Lento / Leonida Keys Airstrip", desc: "Piccola pista nell'arcipelago a sud, ideale per contrabbando e idrovolanti." },
-        { coords: [760, 680], title: "🏖️ Vice Beach & Ocean Drive", desc: "Zona est di Vice City: auto sportive di lusso, hotel, negozi di abbigliamento e locali." },
-        { coords: [710, 650], title: "🏙️ Downtown Vice City", desc: "Centro finanziario: banche, Ammu-Nation principale, concessionari e grattacieli." },
-        { coords: [480, 490], title: "🏭 Ambrosia & Lago Leonida", desc: "Cuore industriale dello stato: officine, veicoli pesanti, gare clandestine e raffinerie." },
-        { coords: [670, 440], title: "🐊 Grassrivers (Paludi)", desc: "Zona paludosa centrale: airboat, caccia agli alligatori, nascondigli e segreti." },
-        { coords: [160, 520], title: "⛰️ Mount Kalaga National Park", desc: "Estremo nord montuoso: fuoristrada, animali rari, sentieri e rifugi isolati." }
-      ];
+      // Carica l'immagine reale mappa-leonida.jpg se presente nel repository, altrimenti mostra fallback
+      const img = new Image();
+      img.onload = function() {
+        const aspect = img.naturalHeight / img.naturalWidth;
+        const imgBounds = [[0, 0], [1000 * aspect, 1000]];
+        L.imageOverlay('mappa-leonida.jpg', imgBounds).addTo(mapInstance);
+        mapInstance.fitBounds(imgBounds);
+      };
+      img.onerror = function() {
+        const fallbackSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+            <rect width="1000" height="1000" fill="#0d1b2a"/>
+            <text x="500" y="470" fill="#00f0ff" font-size="26" font-family="sans-serif" font-weight="bold" text-anchor="middle">CARICA IL FILE "mappa-leonida.jpg" SU GITHUB</text>
+            <text x="500" y="515" fill="#a79ec2" font-size="18" font-family="sans-serif" text-anchor="middle">Appena caricato nel repository, apparirà qui in HD</text>
+          </svg>
+        `;
+        L.imageOverlay('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fallbackSvg), bounds).addTo(mapInstance);
+        mapInstance.fitBounds(bounds);
+      };
+      img.src = 'mappa-leonida.jpg';
 
-      locations.forEach(loc => {
-        L.marker(loc.coords).addTo(mapInstance)
-          .bindPopup(`<strong>${loc.title}</strong><br><span style="font-size:0.82rem;">${loc.desc}</span>`);
+      // Carica i segnalini salvati dall'utente
+      const savedPins = JSON.parse(localStorage.getItem('gta6_custom_pins') || '[]');
+      savedPins.forEach(pin => renderCustomPin(pin));
+
+      // Click sulla mappa per aggiungere un segnalino personalizzato
+      mapInstance.on('click', function(e) {
+        if (!addPinMode) return;
+        const title = prompt('Nome del punto (es. Aeroporto VCI, Grotti RSX, Rifugio):');
+        if (!title) return;
+        const note = prompt('Note opzionali (es. Hangar sud, orario notte):') || '';
+        const newPin = { id: Date.now(), lat: e.latlng.lat, lng: e.latlng.lng, title, note };
+        const pins = JSON.parse(localStorage.getItem('gta6_custom_pins') || '[]');
+        pins.push(newPin);
+        localStorage.setItem('gta6_custom_pins', JSON.stringify(pins));
+        renderCustomPin(newPin);
+        toggleAddPinMode();
       });
+    }
+
+    function renderCustomPin(pin) {
+      const marker = L.marker([pin.lat, pin.lng]).addTo(mapInstance);
+      marker.bindPopup(`
+        <strong>${pin.title}</strong><br>
+        <span style="font-size:0.8rem;">${pin.note}</span><br>
+        <button onclick="deletePin(${pin.id})" style="margin-top:6px; background:#ff4da6; border:none; color:#fff; padding:3px 8px; border-radius:4px; font-size:0.72rem; cursor:pointer;">Elimina</button>
+      `);
+    }
+
+    function deletePin(id) {
+      let pins = JSON.parse(localStorage.getItem('gta6_custom_pins') || '[]');
+      pins = pins.filter(p => p.id !== id);
+      localStorage.setItem('gta6_custom_pins', JSON.stringify(pins));
+      location.reload();
     }
 
     function openModal() {
@@ -672,7 +720,7 @@ Regole fondamentali:
         html += `<br><button class="map-jump-btn" onclick="switchTab('map', document.querySelectorAll('.tab-btn')[1])">🗺️ Apri Mappa di Leonida</button>`;
         botDiv.innerHTML = html;
       } catch (err) {
-        botDiv.innerHTML = `<strong>Errore API:</strong> ${err.message}<br><br><span style="font-size:0.8rem; color:var(--text-muted);">Se l'errore dice "exceeded your current quota", vai su <strong>aistudio.google.com</strong>, crea una nuova API Key cliccando su <em>Create API key in new project</em> e incollala nel tasto 🔑 API in alto a destra.</span>`;
+        botDiv.innerHTML = `<strong>Errore API:</strong> ${err.message}`;
       }
 
       chatBox.scrollTop = chatBox.scrollHeight;
