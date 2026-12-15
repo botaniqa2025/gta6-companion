@@ -3,23 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>GTA VI — Leonida Companion AI</title>
+  <title>GTA VI — Navigatore AI Leonida</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
       --bg-dark: #090612;
       --bg-panel: #130d24;
       --bg-card: #1b1333;
-      --border: rgba(255, 77, 166, 0.22);
+      --border: rgba(255, 77, 166, 0.25);
       --neon-pink: #ff4da6;
       --neon-orange: #ff8c42;
       --neon-cyan: #00f0ff;
       --text-main: #f5f3ff;
       --text-muted: #a79ec2;
-      --success: #00e676;
     }
 
     * {
@@ -38,8 +35,9 @@
       overflow: hidden;
     }
 
+    /* HEADER */
     header {
-      background: rgba(19, 13, 36, 0.92);
+      background: rgba(19, 13, 36, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -87,7 +85,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     select.spoiler-select {
@@ -108,54 +106,23 @@
       padding: 6px 10px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-    }
-
-    .nav-tabs {
-      display: flex;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 11px 6px;
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-weight: 600;
-      font-size: 0.82rem;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
       transition: 0.2s;
     }
 
-    .tab-btn.active {
-      color: #fff;
-      border-bottom: 2px solid var(--neon-pink);
-      background: linear-gradient(180deg, transparent, rgba(255, 77, 166, 0.1));
+    .btn-icon:hover {
+      border-color: var(--neon-pink);
     }
 
-    .view-section {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .view-section.active {
-      display: flex;
-    }
-
-    /* CHAT */
+    /* QUICK PROMPTS */
     .quick-prompts {
       display: flex;
       gap: 8px;
       padding: 10px 14px;
       overflow-x: auto;
-      background: rgba(9, 6, 18, 0.6);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(9, 6, 18, 0.75);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       scrollbar-width: none;
     }
     .quick-prompts::-webkit-scrollbar { display: none; }
@@ -169,8 +136,15 @@
       border-radius: 20px;
       font-size: 0.78rem;
       cursor: pointer;
+      transition: 0.2s;
     }
 
+    .chip:hover {
+      background: rgba(255, 77, 166, 0.2);
+      border-color: var(--neon-pink);
+    }
+
+    /* CHAT AREA */
     .chat-box {
       flex: 1;
       overflow-y: auto;
@@ -181,11 +155,11 @@
     }
 
     .msg {
-      max-width: 88%;
-      padding: 12px 15px;
+      max-width: 90%;
+      padding: 13px 16px;
       border-radius: 14px;
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.92rem;
+      line-height: 1.55;
       word-wrap: break-word;
     }
 
@@ -206,28 +180,48 @@
 
     .msg.bot h3, .msg.bot h4 {
       color: var(--neon-cyan);
-      margin: 8px 0 4px 0;
-      font-size: 0.98rem;
+      margin: 10px 0 4px 0;
+      font-size: 1rem;
     }
 
-    .msg.bot li { margin-left: 16px; margin-bottom: 4px; }
+    .msg.bot li { margin-left: 16px; margin-bottom: 5px; }
     .msg.bot strong { color: #ffb3d9; }
 
-    .map-jump-btn {
+    /* ACTION LINKS UNDER BOT RESPONSE */
+    .helper-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .action-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 10px;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .pill-gtabase {
       background: rgba(0, 240, 255, 0.14);
       border: 1px solid var(--neon-cyan);
       color: var(--neon-cyan);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
     }
 
+    .pill-youtube {
+      background: rgba(255, 77, 166, 0.16);
+      border: 1px solid var(--neon-pink);
+      color: #ffb3d9;
+    }
+
+    /* INPUT AREA */
     .chat-input-area {
       padding: 10px 14px;
       background: var(--bg-panel);
@@ -243,8 +237,12 @@
       color: #fff;
       padding: 12px 14px;
       border-radius: 12px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       outline: none;
+    }
+
+    .chat-input-area input:focus {
+      border-color: var(--neon-cyan);
     }
 
     .send-btn {
@@ -258,117 +256,11 @@
       font-size: 0.9rem;
     }
 
-    /* MAP VIEW */
-    .map-toolbar {
-      padding: 10px 14px;
-      background: var(--bg-card);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .map-links {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .ext-map-btn {
-      background: rgba(0, 240, 255, 0.15);
-      border: 1px solid var(--neon-cyan);
-      color: var(--neon-cyan);
-      padding: 5px 10px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.75rem;
-      cursor: pointer;
-    }
-
-    .ext-map-btn.active-pin {
-      background: var(--neon-pink);
-      border-color: var(--neon-pink);
-      color: #fff;
-    }
-
-    #leonidaMap {
-      flex: 1;
-      width: 100%;
-      background: #0a192f;
-      z-index: 1;
-    }
-
-    .leaflet-popup-content-wrapper {
-      background: var(--bg-panel);
-      color: var(--text-main);
-      border: 1px solid var(--neon-pink);
-    }
-    .leaflet-popup-tip { background: var(--bg-panel); }
-
-    /* CHECKLIST */
-    .checklist-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-    }
-
-    .progress-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 14px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-    }
-
-    .progress-bar-bg {
-      height: 10px;
-      background: var(--bg-dark);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan));
-      width: 0%;
-      transition: width 0.3s;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: center;
-      background: var(--bg-card);
-      border: 1px solid rgba(255,255,255,0.06);
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-
-    .check-item.done { opacity: 0.6; border-color: var(--success); }
-
-    .check-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .check-left input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--neon-pink);
-    }
-
-    /* MODAL */
+    /* MODAL API KEY */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -417,7 +309,7 @@
     .typing {
       font-style: italic;
       color: var(--neon-cyan);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
     }
   </style>
 </head>
@@ -427,82 +319,45 @@
     <div class="brand">
       <div class="logo-badge">VI</div>
       <div class="brand-title">
-        <h1>LEONIDA AI GUIDE</h1>
-        <span>Guida & Mappa 100%</span>
+        <h1>NAVIGATORE GTA VI</h1>
+        <span>Guida GPS & Soluzioni Leonida</span>
       </div>
     </div>
     <div class="header-actions">
       <select id="chapterFilter" class="spoiler-select" title="Filtro Anti-Spoiler">
-        <option value="nessun limite">No Spoiler: Tutto</option>
-        <option value="Capitolo 1">Max Capitolo 1</option>
-        <option value="Capitolo 2">Max Capitolo 2</option>
-        <option value="Capitolo 3" selected>Max Capitolo 3</option>
-        <option value="Capitolo 4">Max Capitolo 4</option>
+        <option value="nessun limite">Spoiler: Libero</option>
+        <option value="Capitolo 1">Max Cap. 1</option>
+        <option value="Capitolo 2">Max Cap. 2</option>
+        <option value="Capitolo 3" selected>Max Cap. 3</option>
+        <option value="Capitolo 4">Max Cap. 4</option>
       </select>
+      <button class="btn-icon" onclick="resetChat()" title="Nuova Chat">🔄</button>
       <button class="btn-icon" onclick="openModal()" title="Imposta API Key">🔑 API</button>
     </div>
   </header>
 
-  <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('chat', this)">💬 Assistente AI</button>
-    <button class="tab-btn" onclick="switchTab('map', this)">🗺️ Mappa Leonida</button>
-    <button class="tab-btn" onclick="switchTab('checklist', this)">✅ Checklist 100%</button>
+  <div class="quick-prompts">
+    <button class="chip" onclick="quickAsk('Elenca i trucchi PS5 per GTA 6')">🎮 Trucchi PS5</button>
+    <button class="chip" onclick="quickAsk('Dove trovo un fucile di precisione o armi pesanti gratis a Leonida?')">🔫 Armi Potenti Gratis</button>
+    <button class="chip" onclick="quickAsk('Dove trovo le auto super più veloci parcheggiate gratis a Vice City?')">🏎️ Auto Super Gratis</button>
+    <button class="chip" onclick="quickAsk('Dove posso rubare facilmente un elicottero o un jet?')">🚁 Elicotteri e Jet</button>
+    <button class="chip" onclick="quickAsk('Come guadagnare tanti soldi velocemente senza attivare i dye pack?')">💵 Fare Soldi</button>
   </div>
 
-  <!-- TAB 1: CHAT AI -->
-  <section id="tab-chat" class="view-section active">
-    <div class="quick-prompts">
-      <button class="chip" onclick="quickAsk('Dove si trovano tutti gli aeroporti e le piste di atterraggio in GTA 6?')">✈️ Aeroporti</button>
-      <button class="chip" onclick="quickAsk('Elenca tutti i trucchi PS5 conosciuti per GTA 6')">🎮 Trucchi PS5</button>
-      <button class="chip" onclick="quickAsk('Dove trovo le auto super più veloci gratis sulla mappa di GTA 6?')">🏎️ Auto Super Gratis</button>
-      <button class="chip" onclick="quickAsk('Dove si trovano le armi speciali e pesanti gratis a Leonida?')">🔫 Armi Segrete</button>
-      <button class="chip" onclick="quickAsk('Quali sono i requisiti esatti per completare GTA 6 al 100%?')">🏆 Requisiti 100%</button>
+  <div id="chatBox" class="chat-box">
+    <div class="msg bot">
+      <strong>Navigatore GPS di Leonida pronto!</strong><br>
+      Chiedimi dove trovare qualsiasi arma, auto, negozio o come superare una missione:<br>
+      • Ti guido <strong>strada per strada</strong> partendo dai punti noti della mappa<br>
+      • Ricordo la conversazione (puoi dirmi <em>"sono arrivato lì, ora dove giro?"</em>)<br>
+      • Sotto ogni risposta hai i tasti rapidi per aprire il <strong>pin su GTABase</strong> o il <strong>video breve su YouTube</strong>.
     </div>
+  </div>
 
-    <div id="chatBox" class="chat-box">
-      <div class="msg bot">
-        Benvenuto a <strong>Leonida</strong>! Chiedimi qualsiasi cosa su <strong>GTA 6</strong>:<br>
-        • Come superare una missione o ottenere l'oro<br>
-        • Dove trovare un veicolo, un aeroporto, un'arma o un negozio<br>
-        • Trucchi PS5, rapine, rifugi e collezionabili per il 100%<br><br>
-        Rispetto automaticamente il filtro spoiler impostato in alto!
-      </div>
-    </div>
-
-    <div class="chat-input-area">
-      <input type="text" id="userInput" placeholder="Es: Dove trovo un aeroporto o come supero una missione?" onkeypress="if(event.key==='Enter') sendMessage()" />
-      <button class="send-btn" onclick="sendMessage()">Invia</button>
-    </div>
-  </section>
-
-  <!-- TAB 2: MAPPA INTERATTIVA -->
-  <section id="tab-map" class="view-section">
-    <div class="map-toolbar">
-      <span id="mapStatusText">📍 Usa lo zoom o salva i tuoi segnalini</span>
-      <div class="map-links">
-        <button id="addPinBtn" class="ext-map-btn" onclick="toggleAddPinMode()">➕ Segna Punto</button>
-        <a class="ext-map-btn" href="https://www.gtabase.com/it/gta-6/mappa/" target="_blank" rel="noopener">GTABase Live ↗</a>
-        <a class="ext-map-btn" href="https://mapgenie.io/grand-theft-auto-6/maps/leonida" target="_blank" rel="noopener">MapGenie ↗</a>
-      </div>
-    </div>
-    <div id="leonidaMap"></div>
-  </section>
-
-  <!-- TAB 3: CHECKLIST 100% -->
-  <section id="tab-checklist" class="view-section">
-    <div class="checklist-container">
-      <div class="progress-card">
-        <div style="display:flex; justify-content:space-between; font-weight:700;">
-          <span>Avanzamento Completamento 100%</span>
-          <span id="progressText">0%</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div id="progressFill" class="progress-bar-fill"></div>
-        </div>
-      </div>
-      <div id="checklistItems"></div>
-    </div>
-  </section>
+  <div class="chat-input-area">
+    <input type="text" id="userInput" placeholder="Es: Come arrivo al fucile pesante o come passo la missione 22?" onkeypress="if(event.key==='Enter') sendMessage()" />
+    <button class="send-btn" onclick="sendMessage()">Invia</button>
+  </div>
 
   <!-- MODAL API KEY -->
   <div id="apiModal" class="modal-overlay">
@@ -518,104 +373,7 @@
   </div>
 
   <script>
-    let mapInstance = null;
-    let addPinMode = false;
-
-    function switchTab(tabName, btn) {
-      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      if (btn) btn.classList.add('active');
-
-      if (tabName === 'map') {
-        initMap();
-      }
-    }
-
-    function toggleAddPinMode() {
-      addPinMode = !addPinMode;
-      const btn = document.getElementById('addPinBtn');
-      const status = document.getElementById('mapStatusText');
-      if (addPinMode) {
-        btn.classList.add('active-pin');
-        btn.textContent = '❌ Annulla';
-        status.textContent = '👆 Tocca un punto sulla mappa per salvarlo';
-      } else {
-        btn.classList.remove('active-pin');
-        btn.textContent = '➕ Segna Punto';
-        status.textContent = '📍 Usa lo zoom o salva i tuoi segnalini';
-      }
-    }
-
-    function initMap() {
-      if (mapInstance) {
-        setTimeout(() => mapInstance.invalidateSize(), 150);
-        return;
-      }
-
-      mapInstance = L.map('leonidaMap', {
-        crs: L.CRS.Simple,
-        minZoom: -2,
-        maxZoom: 3
-      });
-
-      const bounds = [[0, 0], [1000, 1000]];
-
-      // Carica l'immagine reale mappa-leonida.jpg se presente nel repository, altrimenti mostra fallback
-      const img = new Image();
-      img.onload = function() {
-        const aspect = img.naturalHeight / img.naturalWidth;
-        const imgBounds = [[0, 0], [1000 * aspect, 1000]];
-        L.imageOverlay('mappa-leonida.jpg', imgBounds).addTo(mapInstance);
-        mapInstance.fitBounds(imgBounds);
-      };
-      img.onerror = function() {
-        const fallbackSvg = `
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
-            <rect width="1000" height="1000" fill="#0d1b2a"/>
-            <text x="500" y="470" fill="#00f0ff" font-size="26" font-family="sans-serif" font-weight="bold" text-anchor="middle">CARICA IL FILE "mappa-leonida.jpg" SU GITHUB</text>
-            <text x="500" y="515" fill="#a79ec2" font-size="18" font-family="sans-serif" text-anchor="middle">Appena caricato nel repository, apparirà qui in HD</text>
-          </svg>
-        `;
-        L.imageOverlay('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fallbackSvg), bounds).addTo(mapInstance);
-        mapInstance.fitBounds(bounds);
-      };
-      img.src = 'mappa-leonida.jpg';
-
-      // Carica i segnalini salvati dall'utente
-      const savedPins = JSON.parse(localStorage.getItem('gta6_custom_pins') || '[]');
-      savedPins.forEach(pin => renderCustomPin(pin));
-
-      // Click sulla mappa per aggiungere un segnalino personalizzato
-      mapInstance.on('click', function(e) {
-        if (!addPinMode) return;
-        const title = prompt('Nome del punto (es. Aeroporto VCI, Grotti RSX, Rifugio):');
-        if (!title) return;
-        const note = prompt('Note opzionali (es. Hangar sud, orario notte):') || '';
-        const newPin = { id: Date.now(), lat: e.latlng.lat, lng: e.latlng.lng, title, note };
-        const pins = JSON.parse(localStorage.getItem('gta6_custom_pins') || '[]');
-        pins.push(newPin);
-        localStorage.setItem('gta6_custom_pins', JSON.stringify(pins));
-        renderCustomPin(newPin);
-        toggleAddPinMode();
-      });
-    }
-
-    function renderCustomPin(pin) {
-      const marker = L.marker([pin.lat, pin.lng]).addTo(mapInstance);
-      marker.bindPopup(`
-        <strong>${pin.title}</strong><br>
-        <span style="font-size:0.8rem;">${pin.note}</span><br>
-        <button onclick="deletePin(${pin.id})" style="margin-top:6px; background:#ff4da6; border:none; color:#fff; padding:3px 8px; border-radius:4px; font-size:0.72rem; cursor:pointer;">Elimina</button>
-      `);
-    }
-
-    function deletePin(id) {
-      let pins = JSON.parse(localStorage.getItem('gta6_custom_pins') || '[]');
-      pins = pins.filter(p => p.id !== id);
-      localStorage.setItem('gta6_custom_pins', JSON.stringify(pins));
-      location.reload();
-    }
+    let chatHistory = [];
 
     function openModal() {
       document.getElementById('apiKeyInput').value = localStorage.getItem('gemini_gta6_key') || '';
@@ -633,8 +391,16 @@
       }
     }
 
+    function resetChat() {
+      chatHistory = [];
+      document.getElementById('chatBox').innerHTML = `
+        <div class="msg bot">
+          <strong>Conversazione azzerata.</strong> Dove vuoi andare adesso a Leonida?
+        </div>
+      `;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
-      renderChecklist();
       if (!localStorage.getItem('gemini_gta6_key')) {
         openModal();
       }
@@ -655,7 +421,7 @@
         .replace(/\n/g, '<br>');
     }
 
-    async function callGeminiWithFallback(apiKey, systemPrompt, userText) {
+    async function callGeminiWithFallback(apiKey, systemPrompt, contents) {
       const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.0-flash-lite'];
       let lastError = '';
 
@@ -665,7 +431,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: userText }] }]
+            contents: contents
           })
         });
         const data = await res.json();
@@ -693,86 +459,59 @@
       chatBox.appendChild(userDiv);
       inputEl.value = '';
 
+      chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
       const botDiv = document.createElement('div');
       botDiv.className = 'msg bot';
-      botDiv.innerHTML = '<span class="typing">Elaborazione guida di Leonida in corso...</span>';
+      botDiv.innerHTML = '<span class="typing">Calcolo percorso e riferimenti a Leonida...</span>';
       chatBox.appendChild(botDiv);
       chatBox.scrollTop = chatBox.scrollHeight;
 
       const chapterLimit = document.getElementById('chapterFilter').value;
 
-      const systemPrompt = `Sei l'assistente guida definitivo in italiano per Grand Theft Auto VI (GTA 6), ambientato nello stato di Leonida (Vice City, Key Lento, Port Gellhorn, Grassrivers, Mount Kalaga, Ambrosia).
-Regole fondamentali:
-1. Rispondi in modo completo e preciso su missioni, posizione esatta di veicoli, aeroporti, armi, negozi, rifugi, banche, animali, trucchi PS5 e requisiti del 100%.
-2. Quando l'utente chiede DOVE trovare qualcosa (auto, aeroporto, arma, negozio, missione, collezionabile), indica con precisione:
-   - Il quartiere/zona esatta sulla mappa di Leonida (es. Sud-Ovest di Vice City, Port Gellhorn, Key Lento)
-   - I punti di riferimento visivi vicini (strade, moli, hotel, incroci)
-   - Eventuale prezzo, orario di spawn o requisiti di sblocco.
-3. Rispetta il filtro anti-spoiler impostato dall'utente: "${chapterLimit}". Se l'utente ha impostato un capitolo massimo, non rivelare eventi della trama successivi a quel capitolo.
-4. Rispondi in modo chiaro, schematico e pratico per chi sta giocando ora su PS5.`;
+      const systemPrompt = `Sei il Navigatore GPS e Guida definitiva in italiano per Grand Theft Auto VI (GTA 6), ambientato nello stato di Leonida.
+
+REGOLE GEOGRAFICHE ASSOLUTE (ZERO ALLUCINAZIONI):
+- Usa ESCLUSIVAMENTE le località reali della mappa di GTA 6 / Leonida:
+  * Contee e macro-aree: Vice-Dale County, Leonard County, Kelly County, Lummox County, Mariana County.
+  * Città e quartieri principali: Vice City (Downtown, Ocean Beach, Washington Beach, Vice Beach, Little Cuba, Stockyard, Bayside, Rockridge, Crosstown, Salton, Starfish Island, Leaf Links), VCIA (Vice City International Airport), Port Gellhorn, Ambrosia (vicino al Lake Leonida), Grassrivers, Mount Kalaga National Park, Hamlet, Key Lento / Leonida Keys, Waning Sands, Belville, Capri, Millport, Bonanza.
+  * Autostrade principali: Interstate 97, Route 404, Route 35, Route 62, Route 1A.
+- NON USARE MAI nomi di città o quartieri di GTA 5 / Los Santos (es. mai dire Little Seoul, Vinewood, Sandy Shores, Paleto Bay, Blaine County o Del Perro).
+
+REGOLE DI GUIDA STILE NAVIGATORE GPS:
+Quando l'utente chiede DOVE trovare un'arma, un veicolo, un negozio o un obiettivo:
+1. **Punto di partenza facile:** Parti sempre da un punto enorme e inconfondibile sulla mappa (es. "Parti dall'Aeroporto VCIA", "Parti dal ponte di Ocean Beach", "Parti dal centro di Port Gellhorn").
+2. **Percorso stradale:** Indica la direzione (Nord, Sud, Est, Ovest) e la strada principale da seguire.
+3. **Riferimento visivo sullo schermo:** Descrivi cosa deve guardare il giocatore sullo schermo della TV (colore dell'edificio, insegna, vicolo sul retro, tetto con scala, molo, parcheggio sotterraneo, piano).
+4. **Metodo alternativo:** Se si può anche comprare (es. Ammu-Nation o sito web sul telefono in-game), indica subito il nome e il costo.
+5. Rispetta il filtro anti-spoiler: "${chapterLimit}". Non rivelare eventi della trama successivi a quel capitolo.`;
 
       try {
-        const data = await callGeminiWithFallback(apiKey, systemPrompt, userText);
+        const data = await callGeminiWithFallback(apiKey, systemPrompt, chatHistory);
         const candidate = data.candidates?.[0];
         const replyText = candidate?.content?.parts?.map(p => p.text).join('') || 'Nessuna risposta trovata.';
-        let html = formatMarkdown(replyText);
 
-        html += `<br><button class="map-jump-btn" onclick="switchTab('map', document.querySelectorAll('.tab-btn')[1])">🗺️ Apri Mappa di Leonida</button>`;
+        chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+        if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+
+        const queryEncoded = encodeURIComponent('GTA 6 ' + userText);
+        const gtabaseSearch = `https://www.google.com/search?q=${encodeURIComponent('site:gtabase.com GTA 6 ' + userText)}`;
+        const youtubeSearch = `https://www.youtube.com/results?search_query=${queryEncoded}`;
+
+        let html = formatMarkdown(replyText);
+        html += `
+          <div class="helper-links">
+            <a class="action-pill pill-gtabase" href="${gtabaseSearch}" target="_blank" rel="noopener">🔍 Cerca Pin su GTABase ↗</a>
+            <a class="action-pill pill-youtube" href="${youtubeSearch}" target="_blank" rel="noopener">▶️ Video Posizione (YouTube) ↗</a>
+          </div>
+        `;
+
         botDiv.innerHTML = html;
       } catch (err) {
         botDiv.innerHTML = `<strong>Errore API:</strong> ${err.message}`;
       }
 
       chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    const checklistData = [
-      { id: 'story', title: 'Missioni Principali della Storia (Tutti i Capitoli)', cat: 'Storia' },
-      { id: 'strangers', title: 'Sconosciuti e Folli (Missioni Secondarie)', cat: 'Secondarie' },
-      { id: 'random', title: 'Eventi Casuali a Leonida', cat: 'Mondo' },
-      { id: 'heists', title: 'Rapine a Banche e Negozi (senza Dye Pack)', cat: 'Soldi' },
-      { id: 'properties', title: 'Acquisto Rifugi e Proprietà / Attività', cat: 'Proprietà' },
-      { id: 'vehicles', title: 'Veicoli Rari e Sfide di Guida / Gare', cat: 'Veicoli' },
-      { id: 'weapons', title: 'Tutte le Armi Principali e Speciali', cat: 'Arsenale' },
-      { id: 'animals', title: 'Catalogo Fauna e Animali di Leonida', cat: 'Esplorazione' },
-      { id: 'collectibles', title: 'Collezionabili e Segreti della Mappa', cat: '100%' },
-      { id: 'activities', title: 'Attività Ricreative (Sport, Locali, Poligono)', cat: 'Varie' }
-    ];
-
-    function renderChecklist() {
-      const saved = JSON.parse(localStorage.getItem('gta6_checklist') || '{}');
-      const container = document.getElementById('checklistItems');
-      container.innerHTML = '';
-      let doneCount = 0;
-
-      checklistData.forEach(item => {
-        const isDone = !!saved[item.id];
-        if (isDone) doneCount++;
-
-        const row = document.createElement('label');
-        row.className = 'check-item' + (isDone ? ' done' : '');
-        row.innerHTML = `
-          <div class="check-left">
-            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheck('${item.id}')" />
-            <div>
-              <div style="font-weight:600; font-size:0.9rem;">${item.title}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">${item.cat}</div>
-            </div>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-
-      const pct = Math.round((doneCount / checklistData.length) * 100);
-      document.getElementById('progressText').textContent = pct + '%';
-      document.getElementById('progressFill').style.width = pct + '%';
-    }
-
-    function toggleCheck(id) {
-      const saved = JSON.parse(localStorage.getItem('gta6_checklist') || '{}');
-      saved[id] = !saved[id];
-      localStorage.setItem('gta6_checklist', JSON.stringify(saved));
-      renderChecklist();
     }
   </script>
 </body>
