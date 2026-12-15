@@ -213,21 +213,6 @@
     .msg.bot li { margin-left: 16px; margin-bottom: 4px; }
     .msg.bot strong { color: #ffb3d9; }
 
-    .sources-box {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .sources-box a {
-      color: var(--neon-cyan);
-      text-decoration: none;
-      display: inline-block;
-      margin-right: 10px;
-    }
-
     .map-jump-btn {
       display: inline-flex;
       align-items: center;
@@ -435,7 +420,7 @@
       <div class="logo-badge">VI</div>
       <div class="brand-title">
         <h1>LEONIDA AI GUIDE</h1>
-        <span>Database Live & Mappa 100%</span>
+        <span>Guida & Mappa 100%</span>
       </div>
     </div>
     <div class="header-actions">
@@ -472,12 +457,12 @@
         • Come superare una missione o ottenere l'oro<br>
         • Dove trovare un veicolo, un aeroporto, un'arma o un negozio<br>
         • Trucchi PS5, rapine, rifugi e collezionabili per il 100%<br><br>
-        Cerco in tempo reale sulle guide aggiornate rispettando il tuo filtro spoiler!
+        Rispetto automaticamente il filtro spoiler impostato in alto!
       </div>
     </div>
 
     <div class="chat-input-area">
-      <input type="text" id="userInput" placeholder="Es: Dove trovo un aeroporto o la Grotti Status RSX?" onkeypress="if(event.key==='Enter') sendMessage()" />
+      <input type="text" id="userInput" placeholder="Es: Dove trovo un aeroporto o come supero una missione?" onkeypress="if(event.key==='Enter') sendMessage()" />
       <button class="send-btn" onclick="sendMessage()">Invia</button>
     </div>
   </section>
@@ -537,7 +522,6 @@
       }
     }
 
-    // Mappa Interattiva delle zone chiave di Leonida
     function initMap() {
       if (mapInstance) {
         setTimeout(() => mapInstance.invalidateSize(), 150);
@@ -551,8 +535,6 @@
       });
 
       const bounds = [[0, 0], [1000, 1000]];
-      
-      // Sfondo stilizzato della penisola di Leonida
       const svgMap = `
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
           <rect width="1000" height="1000" fill="#08182b"/>
@@ -576,7 +558,7 @@
         { coords: [935, 310], title: "✈️ Key Lento / Leonida Keys Airstrip", desc: "Piccola pista nell'arcipelago a sud, ideale per contrabbando e idrovolanti." },
         { coords: [760, 680], title: "🏖️ Vice Beach & Ocean Drive", desc: "Zona est di Vice City: auto sportive di lusso, hotel, negozi di abbigliamento e locali." },
         { coords: [710, 650], title: "🏙️ Downtown Vice City", desc: "Centro finanziario: banche, Ammu-Nation principale, concessionari e grattacieli." },
-        { coords: [480, 490], title: "🏭 Ambrosia & Lago Leonida", desc: "Cuore industriale dello stato: officine, veicoli pesanti, gare clandestini e raffinerie." },
+        { coords: [480, 490], title: "🏭 Ambrosia & Lago Leonida", desc: "Cuore industriale dello stato: officine, veicoli pesanti, gare clandestine e raffinerie." },
         { coords: [670, 440], title: "🐊 Grassrivers (Paludi)", desc: "Zona paludosa centrale: airboat, caccia agli alligatori, nascondigli e segreti." },
         { coords: [160, 520], title: "⛰️ Mount Kalaga National Park", desc: "Estremo nord montuoso: fuoristrada, animali rari, sentieri e rifugi isolati." }
       ];
@@ -617,12 +599,32 @@
 
     function formatMarkdown(text) {
       return text
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">")
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/^\s*### (.*$)/gim, '<h4>$1</h4>')
         .replace(/^\s*## (.*$)/gim, '<h3>$1</h3>')
         .replace(/^\s*[\*\-] (.*$)/gim, '<li>$1</li>')
         .replace(/\n/g, '<br>');
+    }
+
+    async function callGeminiWithFallback(apiKey, systemPrompt, userText) {
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.0-flash-lite'];
+      let lastError = '';
+
+      for (const model of models) {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userText }] }]
+          })
+        });
+        const data = await res.json();
+        if (!data.error) return data;
+        lastError = data.error.message || 'Errore sconosciuto';
+      }
+      throw new Error(lastError);
     }
 
     async function sendMessage() {
@@ -645,7 +647,7 @@
 
       const botDiv = document.createElement('div');
       botDiv.className = 'msg bot';
-      botDiv.innerHTML = '<span class="typing">Ricerca sulle guide di GTA 6 e GTABase in corso...</span>';
+      botDiv.innerHTML = '<span class="typing">Elaborazione guida di Leonida in corso...</span>';
       chatBox.appendChild(botDiv);
       chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -653,7 +655,7 @@
 
       const systemPrompt = `Sei l'assistente guida definitivo in italiano per Grand Theft Auto VI (GTA 6), ambientato nello stato di Leonida (Vice City, Key Lento, Port Gellhorn, Grassrivers, Mount Kalaga, Ambrosia).
 Regole fondamentali:
-1. Usa SEMPRE la ricerca Google per verificare i dati reali e aggiornati su GTABase.com e guide ufficiali di GTA 6 (missioni, posizione esatta di veicoli, aeroporti, armi, negozi, rifugi, banche, animali, trucchi PS5 e requisiti del 100%).
+1. Rispondi in modo completo e preciso su missioni, posizione esatta di veicoli, aeroporti, armi, negozi, rifugi, banche, animali, trucchi PS5 e requisiti del 100%.
 2. Quando l'utente chiede DOVE trovare qualcosa (auto, aeroporto, arma, negozio, missione, collezionabile), indica con precisione:
    - Il quartiere/zona esatta sulla mappa di Leonida (es. Sud-Ovest di Vice City, Port Gellhorn, Key Lento)
    - I punti di riferimento visivi vicini (strade, moli, hotel, incroci)
@@ -662,42 +664,15 @@ Regole fondamentali:
 4. Rispondi in modo chiaro, schematico e pratico per chi sta giocando ora su PS5.`;
 
       try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: userText }] }],
-            tools: [{ googleSearch: {} }]
-          })
-        });
-
-        const data = await response.json();
-
-        if (data.error) {
-          botDiv.innerHTML = `<strong>Errore API:</strong> ${data.error.message}`;
-          return;
-        }
-
+        const data = await callGeminiWithFallback(apiKey, systemPrompt, userText);
         const candidate = data.candidates?.[0];
         const replyText = candidate?.content?.parts?.map(p => p.text).join('') || 'Nessuna risposta trovata.';
         let html = formatMarkdown(replyText);
 
         html += `<br><button class="map-jump-btn" onclick="switchTab('map', document.querySelectorAll('.tab-btn')[1])">🗺️ Apri Mappa di Leonida</button>`;
-
-        const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-        const links = chunks
-          .filter(c => c.web && c.web.uri)
-          .slice(0, 3)
-          .map(c => `<a href="${c.web.uri}" target="_blank" rel="noopener">🔗 ${c.web.title || 'Fonte'}</a>`);
-
-        if (links.length > 0) {
-          html += `<div class="sources-box">Fonti consultate: ${links.join('')}</div>`;
-        }
-
         botDiv.innerHTML = html;
       } catch (err) {
-        botDiv.innerHTML = `<strong>Errore di connessione:</strong> ${err.message}`;
+        botDiv.innerHTML = `<strong>Errore API:</strong> ${err.message}<br><br><span style="font-size:0.8rem; color:var(--text-muted);">Se l'errore dice "exceeded your current quota", vai su <strong>aistudio.google.com</strong>, crea una nuova API Key cliccando su <em>Create API key in new project</em> e incollala nel tasto 🔑 API in alto a destra.</span>`;
       }
 
       chatBox.scrollTop = chatBox.scrollHeight;
